@@ -1,0 +1,28 @@
+# --- البيانات الخاصة والمقيدة (محظور رفعها نهائياً) ---
+data/restricted/*
+data/private/*
+*.wav
+*.mp3
+*.flac
+*.ogg
+
+# --- بيئة بايثون ---
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# --- متغيرات البيئة والأسرار ---
+.env
+.env.*
+*.pem
+*.key
+
+# --- ملفات النظام والمحررين ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
