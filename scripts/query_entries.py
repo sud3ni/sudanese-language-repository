@@ -8,6 +8,7 @@ from typing import Any
 
 def load_public_entries(data_dir: Path) -> list[dict[str, Any]]:
     entries: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
     if not data_dir.exists():
         return entries
 
@@ -19,6 +20,11 @@ def load_public_entries(data_dir: Path) -> list[dict[str, Any]]:
                     continue
                 record = json.loads(stripped)
                 if isinstance(record, dict) and record.get("access_tier") == "public":
+                    entry_id = str(record.get("id", ""))
+                    if entry_id and entry_id in seen_ids:
+                        continue
+                    if entry_id:
+                        seen_ids.add(entry_id)
                     entries.append(record)
     return entries
 
