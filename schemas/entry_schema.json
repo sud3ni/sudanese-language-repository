@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sudan-ai-lab.org/schemas/slr-entry.v1.json",
+  "title": "SLR Linguistic Entry",
+  "type": "object",
+  "required": [
+    "id",
+    "module",
+    "raw_text",
+    "language_code",
+    "access_tier",
+    "source_id",
+    "license",
+    "verification_status"
+  ],
+  "properties": {
+    "id": { "type": "string", "minLength": 4 },
+    "module": {
+      "type": "string",
+      "enum": [
+        "lexicon",
+        "corpus",
+        "dialect_atlas",
+        "speech",
+        "semantics",
+        "translation",
+        "cultural_knowledge",
+        "nlp",
+        "ai_datasets",
+        "benchmarks"
+      ]
+    },
+    "raw_text": { "type": "string", "minLength": 1 },
+    "normalized_text": { "type": ["string", "null"] },
+    "language_code": { "type": "string", "minLength": 2 },
+    "dialect_label": { "type": ["string", "null"] },
+    "region_label": { "type": ["string", "null"] },
+    "access_tier": {
+      "type": "string",
+      "enum": ["public", "restricted", "private"]
+    },
+    "source_id": { "type": "string", "minLength": 1 },
+    "license": { "type": "string", "minLength": 1 },
+    "verification_status": {
+      "type": "string",
+      "enum": ["unverified", "community_reviewed", "expert_verified"]
+    },
+    "audio_path": { "type": ["string", "null"] },
+    "translation_text": { "type": ["string", "null"] },
+    "notes": { "type": ["string", "null"] }
+  },
+  "additionalProperties": true
+}
