@@ -1,61 +1,97 @@
-# Sudanese Language Repository (SLR)
+# Sudanese Language Repository (`sudan-ai-lab/sudanese-language-repository`)
 
-Open-source Sudanese Arabic (`ISO 639-3: apd`) lexicon and corpus repository maintained under **CC-BY-SA-4.0**. Designed for reproducible data pipelines, regional dialect tagging, PostgreSQL exports, CSV training/analysis exports, search, and automated testing.
+مستودع مفتوح المصدر لبناء وتوثيق وتجهيز بيانات **اللهجة السودانية** لأبحاث معالجة اللغات الطبيعية (NLP) والضبط الدقيق لنماذج اللغة الكبيرة (**SFT — Supervised Fine-Tuning**).
 
-## Dataset Overview (`data/public/`)
+An open-source lexical and conversational dataset repository for **Sudanese Arabic**, structured and preprocessed for NLP research and Large Language Model **Supervised Fine-Tuning (SFT)**.
 
-The current clean public dataset contains **1,025 records** across five JSONL files:
+---
 
-| File | Records |
-| --- | ---: |
-| `public/corpus.jsonl` | 500 |
-| `public/lexicon.jsonl` | 500 |
-| `public/seed_entries.jsonl` | 18 |
-| `public/cultural_knowledge.jsonl` | 4 |
-| `public/translation.jsonl` | 3 |
-| **Total Public Records** | **1,025** |
+## إحصاءات البيانات الحالية | Dataset Statistics
 
-### Distribution by Module (`module`)
+| المؤشر / Metric | القيمة / Value | الوصف / Description |
+| :--- | :---: | :--- |
+| **إجمالي السجلات الفريدة (`Unique Records`)** | **20,487** | إجمالي المدخلات الفريدة بعد التطبيع وإزالة التكرار |
+| **المفردات الأساسية المستقلة (`Core Entries`)** | **3,032** | مفردات وأمثال وتعابير سودانية مستقلة دون لواحق سياقية |
+| **الصيغ السياقية الموسّعة (`Contextual Expansions`)** | **17,455** | صيغ توظيف سياقية لتعزيز فهم السياقات المتعددة |
+| **مجموعة التدريب (`sft_train.jsonl`)** | **18,439** | 90% من العينات الفريدة بصيغة المحادثات والتعليمات |
+| **مجموعة التحقق (`sft_val.jsonl`)** | **2,048** | 10% من العينات الفريدة لتقييم أداء النموذج |
 
-| Module | Records |
-| --- | ---: |
-| `lexicon` | 508 |
-| `corpus` | 503 |
-| `cultural_knowledge` | 8 |
-| `translation` | 6 |
+---
 
-### Distribution by Region (`region_label`)
+##  هيكلية المستودع | Repository Structure
 
-| Region | Records |
-| --- | ---: |
-| `sudan_general` | 180 |
-| `central_sudan` | 147 |
-| `northern_sudan` | 142 |
-| `gezira` | 140 |
-| `eastern_sudan` | 139 |
-| `kordofan` | 139 |
-| `darfur` | 138 |
+```text
+sudanese-language-repository/
+├── data/
+│   ├── public/
+│   │   └── community_words.jsonl    # القاموس العام للمفردات والأمثال والتعابير السودانية
+│   └── processed/
+│       ├── sft_train.jsonl          # بيانات التدريب الجاهزة (18,439 عينة)
+│       └── sft_val.jsonl            # بيانات التحقق الجاهزة (2,048 عينة)
+├── scripts/
+│   └── prepare_sft.py               # سكربت التطبيع وإزالة التكرار وتوليد أزواج SFT
+└── README.md
 
-## Repository Structure
+ بنية السجل | Data Schema
+1. البيانات الخام (data/public/community_words.jsonl)
+يُخزَّن كل مدخل في سطر JSON مستقل بالحقول التالية:
+{
+  "id": "slr-core-00001",
+  "term": "جَابَ الخَبَر",
+  "meaning": "نقل المعلومة أو النبأ بدقة وسرعة",
+  "usage": "عند الإشادة بمن يوافيك بأخبار دقيقة أو مستجدات",
+  "topic": "مواقف يومية",
+  "module": "lexicon",
+  "region": "sudan_general",
+  "example": "فلان جاب الخبر اليقين قبل ما يبدأ الاجتماع."
+}
 
-* `data/public/`: Clean public `JSONL` datasets ready for research and downstream applications.
-* `data/benchmarks/`: Isolated benchmark and stress-test batches excluded from the clean public dataset.
-* `data/upsert_entries.sql`: Generated PostgreSQL `UPSERT` statements for database ingestion.
-* `data/slr_public_dataset.csv`: UTF-8 (`utf-8-sig`) CSV export of `data/public/` for spreadsheets, Pandas, and ML workflows.
-* `scripts/run_pipeline.py`: Automated ingestion, normalization, public split, and SQL generation pipeline.
-* `scripts/export_to_csv.py`: Exports `JSONL` files under `data/public/` into a single CSV dataset.
-* `tests/`: Unit tests for pipeline, export, and repository utilities.
+2. بيانات التدريب الجاهزة (data/processed/sft_train.jsonl & sft_val.jsonl)
+يولّد سكربت التجهيز 4 أنماط متنوعة من الأسئلة والأجوبة لكل مدخل، ويحفظها بصيغتي instruction/output وmessages المتوافقة مع أطر التدريب الحديثة (مثل Hugging Face TRL وPEFT/LoRA):
+{
+  "id": "slr-core-00001",
+  "term": "جَابَ الخَبَر",
+  "topic": "مواقف يومية",
+  "is_derived": false,
+  "instruction": "ما معنى الكلمة أو العبارة السودانية «جَابَ الخَبَر»؟ وكيف تُستخدم في الكلام؟",
+  "output": "معنى «جَابَ الخَبَر» في اللهجة السودانية: نقل المعلومة أو النبأ بدقة وسرعة.\nموضع الاستخدام: عند الإشادة بمن يوافيك بأخبار دقيقة أو مستجدات.\nمثال سوداني: «فلان جاب الخبر اليقين قبل ما يبدأ الاجتماع.».",
+  "messages": [
+    {
+      "role": "user",
+      "content": "ما معنى الكلمة أو العبارة السودانية «جَابَ الخَبَر»؟ وكيف تُستخدم في الكلام؟"
+    },
+    {
+      "role": "assistant",
+      "content": "معنى «جَابَ الخَبَر» في اللهجة السودانية: نقل المعلومة أو النبأ بدقة وسرعة.\nموضع الاستخدام: عند الإشادة بمن يوافيك بأخبار دقيقة أو مستجدات.\nمثال سوداني: «فلان جاب الخبر اليقين قبل ما يبدأ الاجتماع.»."
+    }
+  ]
+}
 
-## Usage
+ طريقة تجهيز البيانات | How to Build SFT Splits
+لتشغيل خط أنابيب التطبيع وإزالة التكرار وتوليد ملفي التدريب والتحقق (90% / 10% ببذرة ثابتة seed=42):
+git clone [https://github.com/sudan-ai-lab/sudanese-language-repository.git](https://github.com/sudan-ai-lab/sudanese-language-repository.git)
+cd sudanese-language-repository
+python3 scripts/prepare_sft.py
 
-### Run Pipeline & Export CSV
+يقوم scripts/prepare_sft.py تلقائياً بما يلي:
+ * قراءة جميع ملفات .jsonl داخل مجلد data/public/.
+ * تطبيع النصوص وإزالة أي تكرارات بناءً على حقل term.
+ * تصنيف السجلات إلى مفردات أساسية مستقلة (Core) وصيغ سياقية موسّعة (Derived) عبر حقل is_derived.
+ * توليد أزواج أسئلة وأجوبة متنوعة بصيغتي instruction/output وmessages.
+ * تقسيم البيانات عشوائياً ببذرة ثابتة (seed=42) إلى sft_train.jsonl (90%) وsft_val.jsonl (10%).
+مثال سريع للتحميل في Python | Quick Load in Python
+import json
 
-```bash
-PYTHONPATH=. python3 scripts/run_pipeline.py
-PYTHONPATH=. python3 scripts/export_to_csv.py --public-dir data/public --output data/slr_public_dataset.csv
+with open("data/processed/sft_train.jsonl", "r", encoding="utf-8") as f:
+    train_data = [json.loads(line) for line in f if line.strip()]
 
-Run Unit Tests
-PYTHONPATH=. python3 -m unittest discover -s tests -v
+print(f"Loaded {len(train_data)} Sudanese SFT training samples.")
+print(train_data[0]["messages"])
 
-License
-All dataset records and repository contributions are licensed under Creative Commons Attribution-ShareAlike 4.0 International (CC-BY-SA-4.0) unless noted otherwise. See LICENSE.
+ الكلمات المفتاحية | Topics & Keywords
+sudanese-arabic · sudanese-dialect · arabic-nlp · sft-dataset · instruction-tuning · low-resource-languages · lora-finetuning · llm-dataset
+MD
+git add README.md && 
+git commit -m "Add comprehensive bilingual README and dataset card" && 
+git push origin main && 
+git status -sb
